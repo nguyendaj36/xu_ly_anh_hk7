@@ -1,0 +1,27 @@
+# Python environments and cache
+.venv/
+.deps/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Training dataset and generated results
+detection/
+outputs/
+
+# Keep the two small inference weights required by main.py;
+# ignore unused/legacy model exports and any other generated weights.
+models/*
+!models/detector.npz
+!models/ocr.pt
+
+# Local reports and media are not part of the source repository
+*.docx
+*.mp4
+*.avi
+
+# Editor/OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
