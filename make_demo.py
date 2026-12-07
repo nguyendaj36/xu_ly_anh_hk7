@@ -25,7 +25,7 @@ def demo_images(data: Path, models: Path):
             if is_long != (group == 'one_row'):
                 continue
             if any(reading.text == sample.text and iou(reading.box, sample.box) >= .5
-                   for reading in recognizer.recognize(image)):
+                   for reading in recognizer.recognize(image, recover_tilt=False)):
                 print(f'Ảnh trình diễn {group}: {sample.path.name}')
                 yield image
                 break

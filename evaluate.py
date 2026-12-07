@@ -68,7 +68,7 @@ def main() -> None:
                 skipped += 1
                 continue
             candidates = recognizer.detector.locate(image, limit=5)
-            predicted, _ = recognizer.ocr.read([crop])[0]
+            predicted, _ = recognizer.read_crop(crop)
             started = time.perf_counter()
             readings = recognizer.recognize(image)
             elapsed = (time.perf_counter() - started) * 1000
@@ -82,7 +82,8 @@ def main() -> None:
             ))
         print(f'{group}: {len(results[group])} ảnh.', flush=True)
 
-    summary = {'split': args.split, 'seed': args.seed, 'ocr_threshold': args.confidence, 'skipped': skipped,
+    summary = {'split': args.split, 'seed': args.seed, 'ocr_threshold': args.confidence,
+               'visual_threshold': recognizer.verifier.threshold, 'skipped': skipped,
                'overall': metrics([row for group in results.values() for row in group]),
                'groups': {group: metrics(rows) for group, rows in results.items()}}
     args.output.parent.mkdir(parents=True, exist_ok=True)

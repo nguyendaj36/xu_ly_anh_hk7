@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from pathlib import Path
 
 import cv2
@@ -57,7 +58,14 @@ class OCRNet(nn.Module):
         return logits.permute(0, 1, 3, 2)  # (ảnh, dòng, bước thời gian, ký tự)
 
 
-def decode(probabilities: torch.Tensor) -> tuple[str, float]:
+@dataclass(frozen=True)
+class OCRReading:
+    text: str
+    confidence: float
+    weakest: float
+
+
+def decode_tokens(probabilities: torch.Tensor) -> tuple[str, list[float]]:
     scores, tokens = probabilities.max(dim=1)
     text = []
     confidences = []
@@ -69,16 +77,28 @@ def decode(probabilities: torch.Tensor) -> tuple[str, float]:
         elif token and score > confidences[-1]:
             confidences[-1] = score
         previous = token
-    return ''.join(text), sum(confidences) / max(1, len(confidences))
+    return ''.join(text), confidences
+
+
+def decode(probabilities: torch.Tensor) -> tuple[str, float]:
+    text, scores = decode_tokens(probabilities)
+    return text, sum(scores) / max(1, len(scores))
+
+
+def decode_evidence(rows: torch.Tensor, two_rows: bool) -> OCRReading:
+    if not two_rows:
+        text, scores = decode_tokens(rows[0])
+    else:
+        top, top_scores = decode_tokens(rows[1])
+        bottom, bottom_scores = decode_tokens(rows[2])
+        text = top + bottom
+        scores = top_scores + bottom_scores if top and bottom else []
+    return OCRReading(text, sum(scores) / max(1, len(scores)), min(scores, default=0.0))
 
 
 def decode_plate(rows: torch.Tensor, two_rows: bool) -> tuple[str, float]:
-    if not two_rows:
-        return decode(rows[0])
-    top, top_score = decode(rows[1])
-    bottom, bottom_score = decode(rows[2])
-    score = (len(top) * top_score + len(bottom) * bottom_score) / max(1, len(top + bottom))
-    return top + bottom, score if top and bottom else 0.0
+    reading = decode_evidence(rows, two_rows)
+    return reading.text, reading.confidence
 
 
 class OCR:
@@ -90,10 +110,13 @@ class OCR:
         self.model.eval()
 
     @torch.inference_mode()
-    def read(self, crops: list[np.ndarray]) -> list[tuple[str, float]]:
+    def read_evidence(self, crops: list[np.ndarray]) -> list[OCRReading]:
         if not crops:
             return []
         images = np.stack([prepare(crop) for crop in crops])
         probabilities = self.model(tensor(images)).softmax(dim=-1)
-        return [decode_plate(rows, crop.shape[1] / crop.shape[0] < LAYOUT_RATIO)
+        return [decode_evidence(rows, crop.shape[1] / crop.shape[0] < LAYOUT_RATIO)
                 for crop, rows in zip(crops, probabilities)]
+
+    def read(self, crops: list[np.ndarray]) -> list[tuple[str, float]]:
+        return [(reading.text, reading.confidence) for reading in self.read_evidence(crops)]

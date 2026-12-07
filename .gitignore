@@ -9,11 +9,13 @@ __pycache__/
 detection/
 outputs/
 
-# Keep the two small inference weights required by main.py;
+# Keep the inference weights required by main.py;
 # ignore unused/legacy model exports and any other generated weights.
 models/*
 !models/detector.npz
 !models/ocr.pt
+!models/plate_verifier.pt
+!models/ocr_two_row.pt
 
 # Local reports and media are not part of the source repository
 *.docx
