@@ -115,7 +115,14 @@ Xem trợ giúp:
 
 ## Dữ liệu và huấn luyện lại
 
-Ảnh huấn luyện không đi kèm repository. Để huấn luyện/đánh giá, đặt bộ dữ liệu có nhãn vào `detection/` theo các nhóm mà `alpr/data.py` quy định. Tên ảnh cần chứa chuỗi biển số và tọa độ khung nhãn `(x1, y1, x2, y2)` theo định dạng VNLP mà bộ đọc dữ liệu hỗ trợ. Chương trình chia train/validation/test theo chuỗi biển số để tránh cùng một chuỗi xuất hiện ở nhiều tập.
+Ảnh huấn luyện dùng bộ **VNLP (Vietnamese License Plate)**. Nhóm tác giả công bố bộ dữ liệu gồm khoảng 37.300 ảnh, có nhãn bounding box và ký tự biển số; bản gốc chia thành 19.086 ảnh biển một dòng và 18.211 ảnh biển hai dòng. Bản dữ liệu dùng trong dự án tách nhóm biển hai dòng thành `two_rows/` và `two_rows_label_xe_may/`.
+
+- Trang bộ dữ liệu và thông tin bài báo: [fict-labs/VNLP](https://github.com/fict-labs/VNLP)
+- Liên kết tải do trang VNLP cung cấp: [Google Drive](https://drive.google.com/drive/folders/19OnlE0gFXEMPyngxRZ980d4z0fGQ-C7T?usp=sharing)
+
+Khi sử dụng VNLP, vui lòng trích dẫn công trình của nhóm tác giả: Trinh, Pham và Hoang, “Layout-invariant license plate detection and recognition” (MAPR 2022); và Pham, “Effective deep neural networks for license plate detection and recognition” (*The Visual Computer*, 2023). Thông tin thư mục đầy đủ có trong README của bộ dữ liệu.
+
+Ảnh gốc không đi kèm repository này. Để huấn luyện/đánh giá, tải dữ liệu và đặt vào `detection/` theo các nhóm mà `alpr/data.py` quy định. Tên ảnh cần chứa chuỗi biển số và tọa độ khung nhãn `(x1, y1, x2, y2)` theo định dạng VNLP mà bộ đọc dữ liệu hỗ trợ. Chương trình chia train/validation/test theo chuỗi biển số để tránh cùng một chuỗi xuất hiện ở nhiều tập.
 
 ```powershell
 # Huấn luyện bộ định vị, tạo models/detector.npz
